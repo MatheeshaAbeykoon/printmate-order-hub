@@ -56,7 +56,11 @@ export async function submitMobileOrder(baseUrl, payload, pickedFile = null) {
   if (!res.ok) {
     throw new Error(data.error || 'Failed to send order to print shop');
   }
-  return data.order;
+  return {
+    order: data.order,
+    notification: data.notification || null,
+    smsDelivery: data.smsDelivery || null,
+  };
 }
 
 export async function fetchMobileOrders(baseUrl, { phone, orderCode, status } = {}) {
