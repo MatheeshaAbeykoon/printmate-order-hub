@@ -34,6 +34,12 @@ jobs:
       - name: Build Production Frontend Bundle
         run: npm run build
 
+      - name: Install & Verify React Native (Expo) Mobile Bundle
+        working-directory: ./mobile
+        run: |
+          npm ci
+          npx expo export --platform android --output-dir dist
+
       - name: Install Playwright Chromium Browser
         run: npx playwright install --with-deps chromium --no-shell
 

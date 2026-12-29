@@ -17,6 +17,7 @@ describe('PrintMate REST API & Real-Time Socket.io — Integration Tests', () =>
       dbPath: ':memory:',
       uploadDir: tempUploadDir,
       vapidFilePath: null,
+      enableExpoNetworkPush: false,
     });
 
     await new Promise((resolve) => {
@@ -255,5 +256,26 @@ describe('PrintMate REST API & Real-Time Socket.io — Integration Tests', () =>
         },
       });
     expect(subRes.status).toBe(201);
+  });
+
+  it('TC-API-10: Mobile Expo Push Token registration validates ExponentPushToken format', async () => {
+    const validRes = await request(serverCtx.app)
+      .post('/api/push/expo-token')
+      .send({
+        role: 'customer',
+        phone: '0771234567',
+        token: 'ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]',
+      });
+    expect(validRes.status).toBe(201);
+    expect(validRes.body.registered).toBe(true);
+
+    const invalidRes = await request(serverCtx.app)
+      .post('/api/push/expo-token')
+      .send({
+        role: 'customer',
+        phone: '0771234567',
+        token: 'not-an-expo-token',
+      });
+    expect(invalidRes.status).toBe(400);
   });
 });

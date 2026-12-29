@@ -38,6 +38,7 @@ This document catalogs the functional, boundary, negative, API, and End-to-End U
 | `TC-API-07` | Socket.io `notification:new` + `PATCH /api/orders/:id/status` | Shop socket receives instant new-order alert; Customer socket receives instant `order_ready` alert | Real-time events delivered in < 100 ms | Yes |
 | `TC-API-08` | `PATCH /api/orders/:id/status` | Rejects unknown status string & non-existent order ID | HTTP `400` for invalid status, HTTP `404` for unknown ID | Yes |
 | `TC-API-09` | `GET /api/push/vapid-public-key`, `POST /api/push/subscribe` | Browser Web Push VAPID key & subscription registration | HTTP `200` public key, HTTP `201` subscription saved | Yes |
+| `TC-API-10` | `POST /api/push/expo-token` | React Native Mobile `ExponentPushToken` validation & storage | HTTP `201` on valid token, HTTP `400` on invalid token | Yes |
 
 ---
 
@@ -48,3 +49,14 @@ This document catalogs the functional, boundary, negative, API, and End-to-End U
 | `TC-E2E-01` | Customer explores live pricing, triggers 50-page bulk discount, switches Color/Duplex/Spiral, and checks Price List tab | `Rs. 150.00` -> `Rs. 675.00` (`10% Bulk Discount`) -> `Rs. 2430.00`; Price table displays `A4`, `A3`, `Legal` | Yes |
 | `TC-E2E-02` | Customer submits blank order form (Negative UI validation) | Error alert banner displays validation message; order is blocked | Yes |
 | `TC-E2E-03` | Dual-browser real-time flow: Customer places Urgent Order -> Shop receives live toast & badge -> Shop clicks *Start Printing* -> Shop clicks *Mark Ready* -> Customer receives live *Printout Ready for Pickup!* banner & notification bell alert | Zero manual reloads required in either Customer or Shop browser session | Yes |
+
+---
+
+## 4. React Native (Expo) Mobile Cross-Platform Test Cases (`tests/unit/mobile.test.js`)
+
+| Test Case ID | Focus Area | Test Scenario | Expected Result | Automated |
+| :--- | :--- | :--- | :--- | :---: |
+| `TC-MOB-01` | Price Parity | Compare Mobile `calculateMobilePrintPrice` vs Backend `calculatePrintPrice` across all sizes, discounts, and add-ons | 100% identical `totalPrice`, `discountAmount`, and breakdown values | Yes |
+| `TC-MOB-02` | Catalog Sync | Mobile catalog currency & paper sizes match backend catalog | `LKR` currency & `['A4', 'A3', 'Legal']` | Yes |
+| `TC-MOB-03` | Wi-Fi LAN Discovery | Physical phone running Expo Go resolves PC Wi-Fi IP from `hostUri` | `192.168.1.45:8081` -> `http://192.168.1.45:4000` | Yes |
+| `TC-MOB-04` | Emulator Fallback | Fallback host resolution for Android Emulator & iOS Simulator | `http://10.0.2.2:4000` (Android) & `http://localhost:4000` (iOS) | Yes |
