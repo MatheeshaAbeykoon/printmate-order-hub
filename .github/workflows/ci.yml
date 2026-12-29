@@ -1,0 +1,49 @@
+name: QA Automation & CI Pipeline
+
+on:
+  push:
+    branches: [main, 'feat/**', 'test/**', 'fix/**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-gate:
+    name: Build, Unit, API & Playwright E2E Suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24 (with built-in SQLite)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run Unit Tests (Pricing Engine - EP, BVA & Negative)
+        run: npm run test:unit
+
+      - name: Run API & WebSocket Integration Tests (Supertest + Socket.io)
+        run: npm run test:api
+
+      - name: Build Production Frontend Bundle
+        run: npm run build
+
+      - name: Install Playwright Chromium Browser
+        run: npx playwright install --with-deps chromium --no-shell
+
+      - name: Run Playwright End-to-End Multi-Browser Tests
+        run: npx playwright test
+
+      - name: Upload Playwright HTML Test Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-e2e-report
+          path: playwright-report/
+          retention-days: 14
