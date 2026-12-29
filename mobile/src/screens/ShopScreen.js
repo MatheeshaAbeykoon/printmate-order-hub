@@ -5,10 +5,20 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  Linking,
 } from 'react-native';
 import { fetchMobileOrders, patchMobileOrderStatus } from '../services/mobileApi';
 
 const FILTERS = ['all', 'pending', 'printing', 'ready', 'completed'];
+
+function buildShopWhatsAppUrl(phone, text) {
+  const digits = String(phone || '').replace(/[^\d+]/g, '');
+  let intl = digits.replace(/^\+/, '');
+  if (/^0\d{9}$/.test(digits)) {
+    intl = `94${digits.slice(1)}`;
+  }
+  return `https://wa.me/${intl}?text=${encodeURIComponent(text)}`;
+}
 
 export default function ShopScreen({ baseUrl, refreshTrigger }) {
   const [orders, setOrders] = useState([]);
@@ -68,11 +78,11 @@ export default function ShopScreen({ baseUrl, refreshTrigger }) {
         </View>
         <View style={styles.kpiCard}>
           <Text style={styles.kpiLabel}>Ready</Text>
-          <Text style={[styles.kpiValue, { color: '#059669' }]}>{readyCount}</Text>
+          <Text style={[styles.kpiValue, { color: '#4ADE80' }]}>{readyCount}</Text>
         </View>
         <View style={styles.kpiCard}>
           <Text style={styles.kpiLabel}>Queue Total</Text>
-          <Text style={[styles.kpiValue, { color: '#1D4ED8' }]}>
+          <Text style={[styles.kpiValue, { color: '#38A8FF' }]}>
             Rs.{revenue.toFixed(0)}
           </Text>
         </View>
@@ -141,21 +151,21 @@ export default function ShopScreen({ baseUrl, refreshTrigger }) {
             <View style={styles.actionRow}>
               {order.status === 'pending' && (
                 <TouchableOpacity
-                  style={[styles.actionBtn, { backgroundColor: '#DBEAFE' }]}
+                  style={[styles.actionBtn, { backgroundColor: 'rgba(0, 102, 255, 0.35)' }]}
                   disabled={busyId === order.id}
                   onPress={() => handleStatus(order.id, 'accepted')}
                 >
-                  <Text style={[styles.actionText, { color: '#1D4ED8' }]}>Accept</Text>
+                  <Text style={[styles.actionText, { color: '#8CD0FF' }]}>Accept</Text>
                 </TouchableOpacity>
               )}
 
               {['pending', 'accepted'].includes(order.status) && (
                 <TouchableOpacity
-                  style={[styles.actionBtn, { backgroundColor: '#EDE9FE' }]}
+                  style={[styles.actionBtn, { backgroundColor: 'rgba(201, 24, 106, 0.35)' }]}
                   disabled={busyId === order.id}
                   onPress={() => handleStatus(order.id, 'printing')}
                 >
-                  <Text style={[styles.actionText, { color: '#6D28D9' }]}>
+                  <Text style={[styles.actionText, { color: '#FBCFE8' }]}>
                     Start Printing
                   </Text>
                 </TouchableOpacity>
@@ -175,7 +185,7 @@ export default function ShopScreen({ baseUrl, refreshTrigger }) {
 
               {order.status === 'ready' && (
                 <TouchableOpacity
-                  style={[styles.actionBtn, { backgroundColor: '#0F172A' }]}
+                  style={[styles.actionBtn, { backgroundColor: '#1E293B' }]}
                   disabled={busyId === order.id}
                   onPress={() => handleStatus(order.id, 'completed')}
                 >
@@ -184,6 +194,24 @@ export default function ShopScreen({ baseUrl, refreshTrigger }) {
                   </Text>
                 </TouchableOpacity>
               )}
+
+              <TouchableOpacity
+                style={[styles.actionBtn, { backgroundColor: 'rgba(13, 148, 136, 0.45)' }]}
+                onPress={() =>
+                  Linking.openURL(
+                    buildShopWhatsAppUrl(
+                      order.customerPhone,
+                      order.status === 'ready'
+                        ? `Hello ${order.customerName}! Your printout order ${order.orderCode} ("${order.documentName}") is READY FOR PICKUP at PrintMate Shop. Total: Rs. ${order.totalPrice.toFixed(2)}.`
+                        : `Hello ${order.customerName}, your PrintMate order ${order.orderCode} status is now: ${order.statusLabel}.`
+                    )
+                  )
+                }
+              >
+                <Text style={[styles.actionText, { color: '#99F6E4' }]}>
+                  WhatsApp
+                </Text>
+              </TouchableOpacity>
             </View>
           </View>
         ))
@@ -201,84 +229,84 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     marginBottom: 12,
   },
-  screenTitle: { fontSize: 22, fontWeight: '800', color: '#0F172A' },
-  screenSubtitle: { fontSize: 12, color: '#64748B', marginTop: 2 },
+  screenTitle: { fontSize: 22, fontWeight: '800', color: '#FFFFFF' },
+  screenSubtitle: { fontSize: 12, color: '#CBD5E1', marginTop: 2 },
   refreshBtn: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(7, 16, 36, 0.85)',
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: 'rgba(29, 140, 248, 0.35)',
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 8,
   },
-  refreshText: { fontSize: 12, fontWeight: '700', color: '#0F172A' },
+  refreshText: { fontSize: 12, fontWeight: '700', color: '#7CC4FF' },
   kpiRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
   kpiCard: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(5, 11, 24, 0.82)',
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: 'rgba(29, 140, 248, 0.28)',
   },
-  kpiLabel: { fontSize: 11, color: '#64748B', fontWeight: '600' },
-  kpiValue: { fontSize: 18, fontWeight: '800', color: '#0F172A', marginTop: 3 },
+  kpiLabel: { fontSize: 11, color: '#9FB3C8', fontWeight: '600' },
+  kpiValue: { fontSize: 18, fontWeight: '800', color: '#FFFFFF', marginTop: 3 },
   filterChip: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(5, 11, 24, 0.8)',
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: 'rgba(29, 140, 248, 0.28)',
     paddingHorizontal: 13,
     paddingVertical: 7,
     borderRadius: 999,
     marginRight: 7,
   },
-  filterChipActive: { backgroundColor: '#2563EB', borderColor: '#2563EB' },
-  filterChipText: { fontSize: 11, fontWeight: '700', color: '#64748B' },
+  filterChipActive: { backgroundColor: '#0066FF', borderColor: '#60B9FF' },
+  filterChipText: { fontSize: 11, fontWeight: '700', color: '#9FB3C8' },
   filterChipTextActive: { color: '#FFFFFF' },
   emptyCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(5, 11, 24, 0.8)',
     borderRadius: 12,
     padding: 24,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: 'rgba(29, 140, 248, 0.28)',
   },
-  emptyText: { color: '#64748B', fontSize: 13 },
+  emptyText: { color: '#9FB3C8', fontSize: 13 },
   orderCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(5, 11, 24, 0.82)',
     borderRadius: 14,
     padding: 14,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: 'rgba(29, 140, 248, 0.3)',
   },
-  urgentBorder: { borderLeftWidth: 4, borderLeftColor: '#DC2626' },
+  urgentBorder: { borderLeftWidth: 4, borderLeftColor: '#C9186A' },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  orderCode: { fontSize: 15, fontWeight: '800', color: '#0F172A' },
+  orderCode: { fontSize: 15, fontWeight: '800', color: '#FFFFFF' },
   urgentBadge: {
-    backgroundColor: '#DC2626',
+    backgroundColor: '#C9186A',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 5,
   },
   urgentText: { color: '#FFFFFF', fontSize: 9, fontWeight: '800' },
   statusTag: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: 'rgba(29, 140, 248, 0.2)',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 999,
   },
-  statusTagText: { fontSize: 10, fontWeight: '700', color: '#334155' },
-  amount: { fontSize: 15, fontWeight: '800', color: '#1D4ED8' },
-  docTitle: { fontSize: 14, fontWeight: '700', color: '#0F172A', marginTop: 6 },
-  metaText: { fontSize: 12, color: '#64748B', marginTop: 2 },
+  statusTagText: { fontSize: 10, fontWeight: '700', color: '#8CD0FF' },
+  amount: { fontSize: 15, fontWeight: '800', color: '#38A8FF' },
+  docTitle: { fontSize: 14, fontWeight: '700', color: '#FFFFFF', marginTop: 6 },
+  metaText: { fontSize: 12, color: '#CBD5E1', marginTop: 2 },
   noteBox: {
     marginTop: 6,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: 'rgba(3, 8, 20, 0.85)',
     padding: 7,
     borderRadius: 7,
     fontSize: 12,
-    color: '#334155',
+    color: '#E2E8F0',
   },
   actionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   actionBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },

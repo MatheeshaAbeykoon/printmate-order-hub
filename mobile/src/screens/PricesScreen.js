@@ -61,21 +61,26 @@ export default function PricesScreen() {
         </View>
       </View>
 
-      <View style={[styles.card, { borderColor: '#6EE7B7', backgroundColor: '#ECFDF5' }]}>
-        <Text style={[styles.cardTitle, { color: '#065F46' }]}>
+      <View
+        style={[
+          styles.card,
+          { borderColor: '#34D399', backgroundColor: 'rgba(5, 62, 43, 0.82)' },
+        ]}
+      >
+        <Text style={[styles.cardTitle, { color: '#ECFDF5' }]}>
           Automatic Student Bulk Discounts
         </Text>
         <View style={styles.rateRow}>
-          <Text style={[styles.rateLabel, { color: '#047857', fontWeight: '600' }]}>
+          <Text style={[styles.rateLabel, { color: '#A7F3D0', fontWeight: '600' }]}>
             50 – 199 Total Pages
           </Text>
-          <Text style={[styles.rateVal, { color: '#059669' }]}>10% OFF</Text>
+          <Text style={[styles.rateVal, { color: '#6EE7B7' }]}>10% OFF</Text>
         </View>
         <View style={[styles.rateRow, { borderBottomWidth: 0 }]}>
-          <Text style={[styles.rateLabel, { color: '#047857', fontWeight: '600' }]}>
+          <Text style={[styles.rateLabel, { color: '#A7F3D0', fontWeight: '600' }]}>
             200+ Total Pages
           </Text>
-          <Text style={[styles.rateVal, { color: '#059669' }]}>15% OFF</Text>
+          <Text style={[styles.rateVal, { color: '#6EE7B7' }]}>15% OFF</Text>
         </View>
       </View>
     </ScrollView>
@@ -85,24 +90,24 @@ export default function PricesScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { padding: 16, paddingBottom: 32 },
-  screenTitle: { fontSize: 22, fontWeight: '800', color: '#0F172A' },
-  screenSubtitle: { fontSize: 13, color: '#64748B', marginTop: 3, marginBottom: 14 },
+  screenTitle: { fontSize: 22, fontWeight: '800', color: '#FFFFFF' },
+  screenSubtitle: { fontSize: 13, color: '#CBD5E1', marginTop: 3, marginBottom: 14 },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(5, 11, 24, 0.82)',
     borderRadius: 14,
     padding: 15,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: 'rgba(29, 140, 248, 0.3)',
   },
-  cardTitle: { fontSize: 15, fontWeight: '800', color: '#0F172A', marginBottom: 8 },
+  cardTitle: { fontSize: 15, fontWeight: '800', color: '#60B9FF', marginBottom: 8 },
   rateRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: 'rgba(29, 140, 248, 0.16)',
   },
-  rateLabel: { fontSize: 13, color: '#475569' },
-  rateVal: { fontSize: 13, fontWeight: '700', color: '#0F172A' },
+  rateLabel: { fontSize: 13, color: '#CBD5E1' },
+  rateVal: { fontSize: 13, fontWeight: '700', color: '#FFFFFF' },
 });

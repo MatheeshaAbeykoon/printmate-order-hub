@@ -70,6 +70,7 @@ export default function TrackScreen({
         <TextInput
           style={styles.searchInput}
           placeholder="Phone (0771234567) or PM-1001"
+          placeholderTextColor="#647B96"
           value={query}
           onChangeText={setQuery}
           testID="mobile-track-input"
@@ -93,7 +94,7 @@ export default function TrackScreen({
       )}
 
       {loading ? (
-        <ActivityIndicator size="large" color="#2563EB" style={{ marginTop: 28 }} />
+        <ActivityIndicator size="large" color="#38A8FF" style={{ marginTop: 28 }} />
       ) : orders.length === 0 ? (
         <View style={styles.emptyCard}>
           <Text style={styles.emptyText}>
@@ -145,7 +146,7 @@ export default function TrackScreen({
                           style={[
                             styles.stepPillText,
                             active && styles.stepPillTextDone,
-                            isReadyDone && { color: '#065F46' },
+                            isReadyDone && { color: '#6EE7B7' },
                           ]}
                         >
                           {idx + 1}. {label}
@@ -166,84 +167,89 @@ export default function TrackScreen({
 const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { padding: 16, paddingBottom: 32 },
-  screenTitle: { fontSize: 22, fontWeight: '800', color: '#0F172A' },
-  screenSubtitle: { fontSize: 13, color: '#64748B', marginTop: 3, marginBottom: 14 },
+  screenTitle: { fontSize: 22, fontWeight: '800', color: '#FFFFFF' },
+  screenSubtitle: { fontSize: 13, color: '#CBD5E1', marginTop: 3, marginBottom: 14 },
   searchBox: { flexDirection: 'row', gap: 8, marginBottom: 14 },
   searchInput: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(5, 11, 24, 0.85)',
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: 'rgba(29, 140, 248, 0.35)',
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
+    color: '#FFFFFF',
     fontSize: 14,
   },
   searchBtn: {
-    backgroundColor: '#2563EB',
+    backgroundColor: '#0066FF',
     paddingHorizontal: 18,
     borderRadius: 10,
     justifyContent: 'center',
   },
   searchBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 },
   readyBanner: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: 'rgba(5, 62, 43, 0.88)',
     borderWidth: 1.5,
     borderColor: '#34D399',
     borderRadius: 12,
     padding: 14,
     marginBottom: 14,
   },
-  readyTitle: { color: '#065F46', fontWeight: '800', fontSize: 15 },
-  readySub: { color: '#047857', fontSize: 13, marginTop: 4 },
+  readyTitle: { color: '#ECFDF5', fontWeight: '800', fontSize: 15 },
+  readySub: { color: '#A7F3D0', fontSize: 13, marginTop: 4 },
   emptyCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(5, 11, 24, 0.78)',
     borderRadius: 12,
     padding: 24,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: 'rgba(29, 140, 248, 0.28)',
   },
-  emptyText: { color: '#64748B', textAlign: 'center', fontSize: 13 },
+  emptyText: { color: '#9FB3C8', textAlign: 'center', fontSize: 13 },
   orderCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(5, 11, 24, 0.82)',
     borderRadius: 14,
     padding: 15,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: 'rgba(29, 140, 248, 0.3)',
   },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  orderCode: { fontSize: 16, fontWeight: '800', color: '#0F172A' },
+  orderCode: { fontSize: 16, fontWeight: '800', color: '#FFFFFF' },
   urgentTag: {
-    backgroundColor: '#DC2626',
+    backgroundColor: '#C9186A',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 5,
   },
   urgentTagText: { color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
-  priceText: { fontSize: 16, fontWeight: '800', color: '#1D4ED8' },
-  docName: { fontSize: 14, fontWeight: '700', color: '#1E293B', marginTop: 6 },
-  specsText: { fontSize: 12, color: '#64748B', marginTop: 2 },
+  priceText: { fontSize: 16, fontWeight: '800', color: '#38A8FF' },
+  docName: { fontSize: 14, fontWeight: '700', color: '#F1F5F9', marginTop: 6 },
+  specsText: { fontSize: 12, color: '#9FB3C8', marginTop: 2 },
   statusChip: {
     marginTop: 10,
     alignSelf: 'flex-start',
-    backgroundColor: '#EFF6FF',
+    backgroundColor: 'rgba(0, 102, 255, 0.24)',
+    borderWidth: 1,
+    borderColor: 'rgba(56, 168, 255, 0.45)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
   },
-  statusChipText: { color: '#1D4ED8', fontSize: 12, fontWeight: '700' },
+  statusChipText: { color: '#7CC4FF', fontSize: 12, fontWeight: '700' },
   stepperRow: { flexDirection: 'row', gap: 5, marginTop: 12 },
   stepPill: {
     flex: 1,
     paddingVertical: 7,
     borderRadius: 8,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: 'rgba(3, 8, 20, 0.78)',
+    borderWidth: 1,
+    borderColor: 'rgba(29, 140, 248, 0.2)',
     alignItems: 'center',
   },
-  stepPillDone: { backgroundColor: '#DBEAFE' },
-  stepPillReady: { backgroundColor: '#A7F3D0' },
-  stepPillText: { fontSize: 10, fontWeight: '700', color: '#64748B' },
-  stepPillTextDone: { color: '#1E40AF' },
+  stepPillDone: { backgroundColor: 'rgba(0, 102, 255, 0.3)', borderColor: '#38A8FF' },
+  stepPillReady: { backgroundColor: 'rgba(5, 150, 105, 0.35)', borderColor: '#34D399' },
+  stepPillText: { fontSize: 10, fontWeight: '700', color: '#9FB3C8' },
+  stepPillTextDone: { color: '#8CD0FF' },
 });
