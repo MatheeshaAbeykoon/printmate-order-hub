@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Download, RefreshCw } from 'lucide-react';
-import { fetchOrders, updateOrderStatus } from '../services/api';
+import { Download, RefreshCw, MessageCircle } from 'lucide-react';
+import { fetchOrders, updateOrderStatus, buildWhatsAppLink } from '../services/api';
 
 const FILTERS = [
   { key: 'all', label: 'All Orders' },
@@ -237,6 +237,31 @@ export default function ShopDashboard({ refreshTrigger }) {
                       Cancel
                     </button>
                   )}
+
+                  <a
+                    href={buildWhatsAppLink(
+                      order.customerPhone,
+                      order.status === 'ready'
+                        ? `Hello ${order.customerName}! Your printout order ${order.orderCode} ("${order.documentName}") is READY FOR PICKUP at PrintMate Shop. Total: Rs. ${order.totalPrice.toFixed(2)}.`
+                        : `Hello ${order.customerName}, your PrintMate order ${order.orderCode} ("${order.documentName}") status is now: ${order.statusLabel}. Total: Rs. ${order.totalPrice.toFixed(2)}.`
+                    )}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="action-btn ready"
+                    style={{
+                      textDecoration: 'none',
+                      background: 'rgba(16, 185, 129, 0.22)',
+                      borderColor: 'rgba(52, 211, 153, 0.55)',
+                      color: '#6ee7b7',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.3rem',
+                    }}
+                    data-testid={`btn-whatsapp-${order.orderCode}`}
+                  >
+                    <MessageCircle size={14} />
+                    WhatsApp Alert
+                  </a>
                 </div>
               </div>
             </div>

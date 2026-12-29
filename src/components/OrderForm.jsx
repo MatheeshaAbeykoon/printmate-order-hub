@@ -6,8 +6,9 @@ import {
   CheckCircle2,
   ArrowRight,
   Zap,
+  MessageCircle,
 } from 'lucide-react';
-import { calculatePriceQuote, createPrintOrder } from '../services/api';
+import { calculatePriceQuote, createPrintOrder, buildWhatsAppLink } from '../services/api';
 
 async function estimatePdfPages(file) {
   if (!file || !file.name.toLowerCase().endsWith('.pdf')) return null;
@@ -21,7 +22,7 @@ async function estimatePdfPages(file) {
   }
 }
 
-export default function OrderForm({ onOrderCreated }) {
+export default function OrderForm({ onPreparePhone, onOrderCreated }) {
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [documentName, setDocumentName] = useState('');
@@ -41,6 +42,7 @@ export default function OrderForm({ onOrderCreated }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [createdOrder, setCreatedOrder] = useState(null);
+  const [smsInfo, setSmsInfo] = useState(null);
 
   useEffect(() => {
     const validPages = Number.isInteger(Number(pages)) && Number(pages) >= 1 ? Number(pages) : 1;
@@ -102,9 +104,14 @@ export default function OrderForm({ onOrderCreated }) {
       formData.append('urgent', String(urgent));
       formData.append('notes', notes);
 
-      const order = await createPrintOrder(formData);
+      if (onPreparePhone && customerPhone) {
+        await onPreparePhone(customerPhone);
+      }
+
+      const { order, notification, smsDelivery } = await createPrintOrder(formData);
       setCreatedOrder(order);
-      onOrderCreated(order);
+      setSmsInfo(smsDelivery);
+      onOrderCreated(order, false, notification);
     } catch (err) {
       setError(err.message || 'Could not submit order');
     } finally {
@@ -133,19 +140,40 @@ export default function OrderForm({ onOrderCreated }) {
                 Order {createdOrder.orderCode} Sent to Print Shop!
               </div>
               <p style={{ fontSize: '0.9rem', marginTop: '0.25rem' }}>
-                Total: <strong>Rs. {createdOrder.totalPrice.toFixed(2)}</strong> • We will notify{' '}
-                <strong>{createdOrder.customerPhone}</strong> as soon as printing finishes.
+                Total: <strong>Rs. {createdOrder.totalPrice.toFixed(2)}</strong> • Live web &amp; app alerts linked to{' '}
+                <strong>{createdOrder.customerPhone}</strong>.
+              </p>
+              <p style={{ fontSize: '0.8rem', marginTop: '0.3rem', color: '#a7f3d0' }}>
+                {smsInfo?.status === 'sent'
+                  ? `✓ Real SMS sent via ${smsInfo.provider.toUpperCase()} to +${smsInfo.to}`
+                  : 'ℹ️ Live Browser/In-App Alert delivered! (For real SIM SMS to Dialog/Mobitel/Hutch, add Notify.lk or Text.lk API key in .env — or tap WhatsApp below)'}
               </p>
             </div>
-            <button
-              type="button"
-              className="btn-secondary"
-              data-testid="goto-tracker-btn"
-              onClick={() => onOrderCreated(createdOrder, true)}
-            >
-              Track Live Status
-              <ArrowRight size={16} />
-            </button>
+            <div style={{ display: 'flex', gap: '0.55rem', flexWrap: 'wrap' }}>
+              <a
+                href={buildWhatsAppLink(
+                  createdOrder.customerPhone,
+                  `PrintMate Order Confirmed!\nOrder Code: ${createdOrder.orderCode}\nDocument: ${createdOrder.documentName}\nTotal: Rs. ${createdOrder.totalPrice.toFixed(2)}`
+                )}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-secondary"
+                style={{ textDecoration: 'none', borderColor: 'rgba(52, 211, 153, 0.6)' }}
+                data-testid="whatsapp-receipt-btn"
+              >
+                <MessageCircle size={15} />
+                WhatsApp Receipt
+              </a>
+              <button
+                type="button"
+                className="btn-secondary"
+                data-testid="goto-tracker-btn"
+                onClick={() => onOrderCreated(createdOrder, true)}
+              >
+                Track Live Status
+                <ArrowRight size={16} />
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -288,4 +288,26 @@ describe('PrintMate REST API & Real-Time Socket.io — Integration Tests', () =>
       });
     expect(invalidRes.status).toBe(400);
   });
+
+  it('TC-API-11: Order creation logs Sri Lankan E.164 SMS dispatch in /api/sms/status outbox when no paid gateway key is set', async () => {
+    const createRes = await request(serverCtx.app)
+      .post('/api/orders')
+      .send({
+        customerName: 'Kasun Perera',
+        customerPhone: '0771234567',
+        documentName: 'SMS_Test.pdf',
+        pages: 5,
+        copies: 1,
+      });
+
+    expect(createRes.status).toBe(201);
+    expect(createRes.body.smsDelivery.to).toBe('94771234567');
+    expect(createRes.body.smsDelivery.status).toBe('simulated_no_api_key');
+
+    const smsRes = await request(serverCtx.app).get('/api/sms/status');
+    expect(smsRes.status).toBe(200);
+    expect(smsRes.body.configured).toBe(false);
+    expect(smsRes.body.outbox.length).toBeGreaterThanOrEqual(1);
+    expect(smsRes.body.outbox[0].to).toBe('94771234567');
+  });
 });
