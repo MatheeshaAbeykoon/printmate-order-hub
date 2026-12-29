@@ -36,6 +36,30 @@ export default function App() {
 
   const currentRole = activeTab === 'shop' ? 'shop' : 'customer';
 
+  const pushIncomingNotification = useCallback((notification) => {
+    if (!notification) return;
+
+    setNotifications((prev) => {
+      if (prev.some((n) => n.id === notification.id)) return prev;
+      return [notification, ...prev];
+    });
+
+    setToasts((prev) => {
+      if (prev.some((t) => t.id === notification.id)) return prev;
+      const toastId = `${notification.id}-${Date.now()}`;
+      setTimeout(() => {
+        setToasts((curr) => curr.filter((t) => t.toastId !== toastId));
+      }, 6500);
+      return [...prev, { ...notification, toastId }];
+    });
+
+    playNotificationChime(notification.type === 'order_ready');
+    triggerBrowserNotification({
+      title: notification.title,
+      body: notification.message,
+      tag: notification.orderCode,
+    });
+  }, []);
   const loadNotifications = useCallback(async () => {
     try {
       if (currentRole === 'shop') {
@@ -83,24 +107,7 @@ export default function App() {
 
       if (!matchesShop && !matchesCustomer) return;
 
-      setNotifications((prev) => {
-        if (prev.some((n) => n.id === notification.id)) return prev;
-        return [notification, ...prev];
-      });
-
-      const toastId = `${notification.id}-${Date.now()}`;
-      setToasts((prev) => [...prev, { ...notification, toastId }]);
-      setTimeout(() => {
-        setToasts((prev) => prev.filter((t) => t.toastId !== toastId));
-      }, 6500);
-
-      playNotificationChime(notification.type === 'order_ready');
-      triggerBrowserNotification({
-        title: notification.title,
-        body: notification.message,
-        tag: notification.orderCode,
-      });
-
+      pushIncomingNotification(notification);
       setRefreshTrigger((n) => n + 1);
     }
 
@@ -116,19 +123,31 @@ export default function App() {
       socket.off('notification:new', handleNewNotification);
       socket.off('orders:updated', handleOrderUpdated);
     };
-  }, [currentRole, customerPhone]);
+  }, [currentRole, customerPhone, pushIncomingNotification]);
 
   function handlePhoneUpdate(phone) {
     const clean = String(phone || '').replace(/[\s-]/g, '').trim();
     setCustomerPhone(clean);
     if (clean) {
       localStorage.setItem('printmate_phone', clean);
-      getSocket().emit('join:customer', clean);
+      return new Promise((resolve) => {
+        const socket = getSocket();
+        if (socket.connected) {
+          socket.emit('join:customer', clean, () => resolve());
+          setTimeout(resolve, 120);
+        } else {
+          resolve();
+        }
+      });
     }
+    return Promise.resolve();
   }
 
-  function handleOrderCreated(order, jumpToTracker = false) {
+  function handleOrderCreated(order, jumpToTracker = false, directNotification = null) {
     handlePhoneUpdate(order.customerPhone);
+    if (directNotification) {
+      pushIncomingNotification(directNotification);
+    }
     setRefreshTrigger((n) => n + 1);
     if (jumpToTracker) {
       setActiveTab('track');
@@ -164,7 +183,10 @@ export default function App() {
 
       <main className="main-container">
         {activeTab === 'order' && (
-          <OrderForm onOrderCreated={handleOrderCreated} />
+          <OrderForm
+            onPreparePhone={handlePhoneUpdate}
+            onOrderCreated={handleOrderCreated}
+          />
         )}
         {activeTab === 'track' && (
           <CustomerTracker

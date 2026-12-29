@@ -28,7 +28,20 @@ export async function createPrintOrder(formDataOrJson) {
     err.details = data.details || [];
     throw err;
   }
-  return data.order;
+  return {
+    order: data.order,
+    notification: data.notification || null,
+    smsDelivery: data.smsDelivery || null,
+  };
+}
+
+export function buildWhatsAppLink(phone, text) {
+  const digits = String(phone || '').replace(/[^\d+]/g, '');
+  let intl = digits.replace(/^\+/, '');
+  if (/^0\d{9}$/.test(digits)) {
+    intl = `94${digits.slice(1)}`;
+  }
+  return `https://wa.me/${intl}?text=${encodeURIComponent(text)}`;
 }
 
 export async function fetchOrders({ phone, orderCode, status } = {}) {

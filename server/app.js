@@ -9,6 +9,7 @@ const { Server } = require('socket.io');
 const { PRICING_CATALOG, calculatePrintPrice } = require('./pricing');
 const { ORDER_STATUSES, STATUS_LABELS, createDatabase } = require('./db');
 const { createPushService } = require('./push');
+const { createSmsService } = require('./sms');
 
 function normalizePhone(phone) {
   return String(phone || '').replace(/[\s-]/g, '').trim();
@@ -36,6 +37,7 @@ function createPrintMateServer(options = {}) {
     store,
     enableExpoNetworkPush: options.enableExpoNetworkPush !== false,
   });
+  const smsService = createSmsService({ env: options.smsEnv || process.env });
 
   const app = express();
   const httpServer = http.createServer(app);
@@ -76,6 +78,7 @@ function createPrintMateServer(options = {}) {
 
   async function dispatchNotification(notifInput, orderSnapshot) {
     const notification = store.insertNotification(notifInput);
+    let smsDelivery = null;
 
     if (notifInput.recipientRole === 'shop') {
       io.to('role:shop').emit('notification:new', {
@@ -86,6 +89,12 @@ function createPrintMateServer(options = {}) {
       io.to(`customer:${notifInput.recipientPhone}`).emit('notification:new', {
         notification,
         order: orderSnapshot,
+      });
+
+      smsDelivery = await smsService.sendSms({
+        toPhone: notifInput.recipientPhone,
+        orderCode: notification.orderCode,
+        message: `[PrintMate] ${notification.title} - ${notification.message}`,
       });
     }
 
@@ -102,8 +111,18 @@ function createPrintMateServer(options = {}) {
       },
     });
 
-    return notification;
+    return { notification, smsDelivery };
   }
+
+  // SMS Gateway status & outbox log endpoint
+  app.get('/api/sms/status', (_req, res) => {
+    const cfg = smsService.getProviderConfig();
+    res.json({
+      configured: smsService.isGatewayConfigured(),
+      provider: cfg.provider,
+      outbox: smsService.getOutbox(),
+    });
+  });
 
   // Health endpoint
   app.get('/api/health', (_req, res) => {
@@ -239,7 +258,7 @@ function createPrintMateServer(options = {}) {
         order
       );
 
-      await dispatchNotification(
+      const customerDispatch = await dispatchNotification(
         {
           recipientRole: 'customer',
           recipientPhone: order.customerPhone,
@@ -252,7 +271,11 @@ function createPrintMateServer(options = {}) {
         order
       );
 
-      return res.status(201).json({ order });
+      return res.status(201).json({
+        order,
+        notification: customerDispatch.notification,
+        smsDelivery: customerDispatch.smsDelivery,
+      });
     } catch (err) {
       return res.status(500).json({ error: err.message || 'Internal server error' });
     }
@@ -330,7 +353,7 @@ function createPrintMateServer(options = {}) {
       pending: `Order ${updated.orderCode} Pending`,
     };
 
-    const notification = await dispatchNotification(
+    const customerDispatch = await dispatchNotification(
       {
         recipientRole: 'customer',
         recipientPhone: updated.customerPhone,
@@ -343,7 +366,11 @@ function createPrintMateServer(options = {}) {
       updated
     );
 
-    return res.json({ order: updated, notification });
+    return res.json({
+      order: updated,
+      notification: customerDispatch.notification,
+      smsDelivery: customerDispatch.smsDelivery,
+    });
   });
 
   // Notifications endpoints
