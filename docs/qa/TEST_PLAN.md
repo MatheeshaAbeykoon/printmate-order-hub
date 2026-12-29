@@ -36,8 +36,9 @@
 
 | Test Layer | Framework / Tool | Target | Count | Execution Time |
 | :--- | :--- | :--- | :---: | :---: |
-| **Unit Testing** | Vitest | Pure LKR pricing formulas, discount boundaries, input validation | 14 | < 50 ms |
-| **API & Socket Integration** | Vitest + Supertest + `socket.io-client` | Express routes, in-memory SQLite persistence, file upload/download, live WebSocket events | 9 | < 500 ms |
+| **Unit & Mobile Parity Testing** | Vitest | LKR pricing formulas, discount boundaries, Mobile vs Backend price parity, Expo LAN host resolver | 18 | < 60 ms |
+| **API & Socket Integration** | Vitest + Supertest + `socket.io-client` | Express routes, in-memory SQLite persistence, file upload/download, Web Push & Expo Push tokens, live WebSocket events | 10 | < 500 ms |
+| **Mobile Metro Bundle Gate** | Expo CLI (`expo export`) | Full React Native Android JS bundle & native module resolution check | 1 | ~10 s |
 | **End-to-End (E2E) UI** | Playwright (Chromium) | Multi-browser Customer <-> Shop real-time order & pickup notification workflow | 3 | ~8 s |
 
 ### Applied Test Design Techniques (ISTQB)

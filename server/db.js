@@ -75,6 +75,14 @@ function createDatabase(dbPath) {
       subscription_json TEXT NOT NULL,
       created_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS expo_push_tokens (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      token TEXT NOT NULL UNIQUE,
+      role TEXT NOT NULL,
+      phone TEXT,
+      created_at TEXT NOT NULL
+    );
   `);
 
   function mapOrderRow(row) {
@@ -302,6 +310,33 @@ function createDatabase(dbPath) {
     db.prepare('DELETE FROM push_subscriptions WHERE endpoint = ?').run(endpoint);
   }
 
+  function saveExpoPushToken({ role, phone = null, token }) {
+    const now = new Date().toISOString();
+    db.prepare(`
+      INSERT INTO expo_push_tokens (token, role, phone, created_at)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(token) DO UPDATE SET
+        role = excluded.role,
+        phone = excluded.phone
+    `).run(token, role, phone, now);
+  }
+
+  function getExpoPushTokens({ role, phone = null }) {
+    if (role === 'shop') {
+      return db
+        .prepare('SELECT token FROM expo_push_tokens WHERE role = ?')
+        .all('shop')
+        .map((r) => r.token);
+    }
+    if (role === 'customer' && phone) {
+      return db
+        .prepare('SELECT token FROM expo_push_tokens WHERE role = ? AND phone = ?')
+        .all('customer', String(phone).trim())
+        .map((r) => r.token);
+    }
+    return [];
+  }
+
   function close() {
     db.close();
   }
@@ -320,6 +355,8 @@ function createDatabase(dbPath) {
     savePushSubscription,
     getPushSubscriptions,
     deletePushSubscription,
+    saveExpoPushToken,
+    getExpoPushTokens,
     close,
   };
 }

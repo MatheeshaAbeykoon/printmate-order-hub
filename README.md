@@ -1,86 +1,77 @@
-# PrintMate Order Hub
+# PrintMate Order Hub (Web + React Native Mobile + QA Suite)
 
 [![QA Automation & CI Pipeline](https://github.com/MatheeshaAbeykoon/printmate-order-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/MatheeshaAbeykoon/printmate-order-hub/actions/workflows/ci.yml)
 
-A full-stack **Print Shop Order, Live Pricing, and Real-Time Notification System** built with **React, Node.js (Express + SQLite), Socket.io, and Browser Web Push**, engineered alongside a complete **QA Test Automation & Documentation Suite** (Vitest, Supertest, Playwright E2E, and GitHub Actions CI).
+A cross-platform **Print Shop Order, Live Pricing, and Real-Time Notification System** featuring:
+1. **React Native (Expo) Mobile App (`mobile/`)** — For Customers & Shop Owners on Android & iOS via **Expo Go**.
+2. **React + Vite Web Application (`src/`)** — Responsive Web Customer Order Portal & Shop Owner Desktop Queue Dashboard.
+3. **Node.js + Express + SQLite + Socket.io Real-Time Backend (`server/`)** — Live WebSocket order syncing across Mobile + Web, Browser VAPID Web Push, and Mobile Expo Push Notifications.
+4. **End-to-End QA Engineering Portfolio (`tests/`, `docs/qa/`)** — **31 Automated Tests** across Unit (Vitest), Cross-Platform Mobile Parity, API/WebSocket Integration (Supertest), and Multi-Browser E2E UI Automation (Playwright) wired into **GitHub Actions CI**.
+
+---
+
+## System Architecture (Mobile + Web Live Sync)
+
+```mermaid
+flowchart LR
+    M["React Native Mobile App (Expo Go)"] -- "REST + Socket.io (Wi-Fi LAN)" --> API["Express API (Node 24)"]
+    W["Customer Web Portal (React)"] -- "POST /api/orders (Multipart)" --> API
+    API -- "LKR Quote & Bulk Discounts" --> PE["Pricing Engine (EP/BVA Tested)"]
+    API -- "Persist Orders & Alerts" --> DB[("SQLite (node:sqlite)")]
+    API -- "Live Order Alert (role:shop)" --> S["Shop Dashboard (Web & Mobile)"]
+    S -- "Mark Ready for Pickup" --> API
+    API -- "Socket.io + Web Push + Expo Push" --> M
+    API -- "Socket.io + Browser Push" --> W
+```
 
 ---
 
 ## Key Features
 
-- **Customer Print Order Portal:** Upload PDF/Office/Image files (with automatic PDF page-count estimation), choose paper size (`A4`, `A3`, `Legal`), color mode (`B&W` / `Full Color`), duplex (`Single` / `Double-Sided`), binding (`Staple`, `Spiral`, `Hard Cover`), laminated cover, and `Urgent Express` priority.
-- **Transparent Live Price Breakdown (LKR):** Real-time itemized quote calculation with automatic bulk student discounts (**10% off** at `50+` total pages, **15% off** at `200+` total pages) plus a dedicated **Price List** catalog view.
-- **Instant Shop Notifications & Live Queue:** The moment a customer submits an order, the Shop Dashboard receives an instant live toast alert, notification chime, unread bell badge, and Browser Push Notification — with urgent orders prioritized at the top.
-- **Live Order Tracking & Completion Alert:** As the shop advances an order (`Placed` -> `Accepted` -> `Printing` -> `Ready for Pickup`), the customer's tracker updates live without refreshing and triggers an immediate **"Printout Ready for Pickup!"** alert when finished.
+- **Cross-Platform Ordering (Mobile & Web):** Pick PDF/Word/Image files directly from phone storage (`expo-document-picker`) or PC browser, configure paper size (`A4`, `A3`, `Legal`), color (`B&W` / `Full Color`), duplex (`Single` / `Double`), binding (`Staple`, `Spiral`, `Hard Cover`), laminated cover, and `Urgent Express` priority.
+- **Transparent Live Price Breakdown (LKR):** Real-time itemized quote calculation with automatic student bulk discounts (**10% off** at `50+` pages, **15% off** at `200+` pages) and a dedicated **Prices** catalog tab.
+- **Instant Shop Notifications:** When a customer submits an order from the Mobile App or Web Portal, the Shop Queue immediately receives a live toast, unread badge, audio chime, and Push Notification — with urgent orders prioritized at the top.
+- **Instant "Printout Ready for Pickup!" Customer Alert:** When the shop taps **Mark Ready**, the customer's Mobile App and Web Tracker update live without refreshing and fire a native push notification.
 
 ---
 
-## System Architecture
+## QA Engineering & Test Automation (`31 Automated Tests`)
 
-```mermaid
-flowchart LR
-    C["Customer Browser (React + Vite)"] -- "POST /api/orders (Multipart)" --> API["Express REST API (Node 24)"]
-    API -- "Calculate LKR Quote" --> PE["Pricing Engine (EP/BVA Tested)"]
-    API -- "Persist Orders & Alerts" --> DB[("SQLite (node:sqlite)")]
-    API -- "Socket.io (role:shop)" --> S["Shop Owner Dashboard"]
-    S -- "PATCH /api/orders/:id/status (ready)" --> API
-    API -- "Socket.io + Web Push (VAPID)" --> C
-```
-
----
-
-## QA Engineering & Test Automation Portfolio
-
-This project is structured as a complete **Software Quality Assurance (QA)** showcase following the Test Automation Pyramid and ISTQB test design principles:
-
-### 1. Automated Test Suites (`26 Automated Checks`)
-- **Unit Testing (`tests/unit/pricing.test.js` — 14 tests):**
-  - *Equivalence Partitioning (EP)* across paper sizes, color modes, duplexing, binding, and add-ons.
-  - *Boundary Value Analysis (BVA)* on bulk discount thresholds (`49` vs `50` pages for 10% off; `199` vs `200` pages for 15% off) and min/max quantity limits (`1..5000` pages, `1..1000` copies).
-  - *Negative Testing* for zero, negative, float, and unsupported enum inputs.
-- **API & WebSocket Integration Testing (`tests/api/orders.api.test.js` — 9 tests):**
-  - Isolated `:memory:` SQLite testing with **Supertest** & **Socket.io Client**.
-  - Covers multipart file upload/download, queue priority ordering, invalid payload validation (`400`/`404`), VAPID Web Push subscription, and real-time Socket.io event delivery.
-- **End-to-End Multi-Browser UI Automation (`tests/e2e/printshop.spec.js` — 3 tests):**
-  - Powered by **Playwright** using two concurrent isolated browser contexts (`shopContext` + `customerContext`) to verify live notifications from order creation to *Ready for Pickup* without page reloads.
-
-### 2. Formal QA Documentation (`docs/qa/`)
-- [** QA Test Plan**](docs/qa/TEST_PLAN.md) — Test scope, strategy, test pyramid, entry/exit criteria, and defect severity matrix.
-- [** Test Cases Specification**](docs/qa/TEST_CASES.md) — Structured test cases covering unit, API, and E2E flows.
-- [** Requirements Traceability Matrix (RTM)**](docs/qa/RTM.md) — 100% forward & backward traceability from `REQ-01..REQ-08` to automated specs.
-- [** Bug Report Issue Template**](.github/ISSUE_TEMPLATE/bug_report.md) — Standardized GitHub defect reporting template.
+- **Pricing & Cross-Platform Mobile Unit Tests (`tests/unit/` — 18 tests):**
+  - *Equivalence Partitioning (EP)* & *Boundary Value Analysis (BVA)* (`49 vs 50` and `199 vs 200` bulk discount tiers; `1..5000` page boundaries).
+  - *Cross-Platform Price Parity (`tests/unit/mobile.test.js`)* guaranteeing the React Native mobile calculator matches the backend billing engine 100%, plus Expo Go LAN IP auto-discovery tests.
+- **API & Real-Time WebSocket Integration Tests (`tests/api/orders.api.test.js` — 10 tests):**
+  - Isolated `:memory:` SQLite testing with **Supertest** & **Socket.io Client**, multipart file upload/download, urgent queue sorting, Web Push VAPID & Mobile `ExponentPushToken` validation, and live Socket.io event verification.
+- **Playwright Multi-Browser E2E Automation (`tests/e2e/printshop.spec.js` — 3 tests):**
+  - Simulates Customer and Shop Owner in separate concurrent browser contexts verifying real-time notifications from order placement to *Ready for Pickup*.
+- **Formal QA Documentation (`docs/qa/`):**
+  - [QA Test Plan](docs/qa/TEST_PLAN.md) • [Test Cases Specification](docs/qa/TEST_CASES.md) • [Requirements Traceability Matrix (RTM)](docs/qa/RTM.md) • [Bug Report Template](.github/ISSUE_TEMPLATE/bug_report.md)
 
 ---
 
-## Getting Started Locally
+## Running Locally (Backend + Web + Expo Mobile App)
 
-### Prerequisites
-- **Node.js 22.5+ or 24+** (uses built-in `node:sqlite`)
-
-### Installation & Running
+### 1. Start Backend + Web Portal
 ```bash
-# 1. Install dependencies
 npm install
-
-# 2. Start both Backend (http://localhost:4000) & Frontend Dev Server (http://localhost:5173)
 npm run dev
 ```
+- **Web Customer Portal:** `http://localhost:5173`
+- **Web Shop Live Queue:** `http://localhost:5173/?view=shop`
+- **Backend API & Socket Server:** `http://0.0.0.0:4000` (prints your PC's Wi-Fi LAN IP, e.g. `http://192.168.1.x:4000`)
 
-- **Customer Portal:** `http://localhost:5173`
-- **Shop Live Queue Dashboard:** `http://localhost:5173/?view=shop`
-
-### Running the QA Test Suites
+### 2. Run React Native Mobile App on Your Phone (Expo Go)
 ```bash
-# Run all Unit + API/WebSocket Integration Tests (Vitest + Supertest)
-npm test
+cd mobile
+npm install
+npx expo start
+```
+1. Install **Expo Go** from Google Play Store or Apple App Store.
+2. Connect your phone and PC to the **same Wi-Fi network**.
+3. Scan the QR code shown in the terminal — the mobile app automatically detects your PC's Wi-Fi IP (`:4000`) and connects live to the PrintMate server! (You can also tap the connection pill at the top of the mobile app to adjust the server URL anytime.)
 
-# Run Unit Tests only
-npm run test:unit
-
-# Run API Integration Tests only
-npm run test:api
-
-# Build production bundle & run Playwright E2E Multi-Browser Tests
-npx playwright install chromium
-npm run test:e2e
+### 3. Run Automated QA Suites
+```bash
+npm test          # Run all 28 Unit, Mobile Parity & API/Socket Integration Tests
+npm run test:e2e  # Build & run 3 Playwright Multi-Browser E2E Tests
 ```

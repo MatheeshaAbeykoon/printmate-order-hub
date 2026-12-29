@@ -31,7 +31,11 @@ function createPrintMateServer(options = {}) {
   fs.mkdirSync(uploadDir, { recursive: true });
 
   const store = createDatabase(dbPath);
-  const pushService = createPushService({ vapidFilePath, store });
+  const pushService = createPushService({
+    vapidFilePath,
+    store,
+    enableExpoNetworkPush: options.enableExpoNetworkPush !== false,
+  });
 
   const app = express();
   const httpServer = http.createServer(app);
@@ -43,15 +47,17 @@ function createPrintMateServer(options = {}) {
   app.use(express.json());
 
   io.on('connection', (socket) => {
-    socket.on('join:shop', () => {
+    socket.on('join:shop', (ack) => {
       socket.join('role:shop');
+      if (typeof ack === 'function') ack({ ok: true });
     });
 
-    socket.on('join:customer', (phone) => {
+    socket.on('join:customer', (phone, ack) => {
       const cleanPhone = normalizePhone(phone);
       if (cleanPhone) {
         socket.join(`customer:${cleanPhone}`);
       }
+      if (typeof ack === 'function') ack({ ok: true });
     });
   });
 
@@ -137,6 +143,24 @@ function createPrintMateServer(options = {}) {
       subscription,
     });
     return res.status(201).json({ subscribed: true });
+  });
+
+  // Mobile (React Native / Expo) push token registration endpoint
+  app.post('/api/push/expo-token', (req, res) => {
+    const { role, phone, token } = req.body || {};
+    const tokenStr = String(token || '').trim();
+    const isExpoToken = /^(ExponentPushToken|ExpoPushToken)\[.+\]$/.test(tokenStr);
+    if (!['shop', 'customer'].includes(role) || !isExpoToken) {
+      return res.status(400).json({
+        error: 'Valid role (shop/customer) and ExponentPushToken[...] are required.',
+      });
+    }
+    store.saveExpoPushToken({
+      role,
+      phone: phone ? normalizePhone(phone) : null,
+      token: tokenStr,
+    });
+    return res.status(201).json({ registered: true });
   });
 
   // Create new print order (supports JSON or multipart/form-data with file)
