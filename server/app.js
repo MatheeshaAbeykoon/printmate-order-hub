@@ -47,15 +47,17 @@ function createPrintMateServer(options = {}) {
   app.use(express.json());
 
   io.on('connection', (socket) => {
-    socket.on('join:shop', () => {
+    socket.on('join:shop', (ack) => {
       socket.join('role:shop');
+      if (typeof ack === 'function') ack({ ok: true });
     });
 
-    socket.on('join:customer', (phone) => {
+    socket.on('join:customer', (phone, ack) => {
       const cleanPhone = normalizePhone(phone);
       if (cleanPhone) {
         socket.join(`customer:${cleanPhone}`);
       }
+      if (typeof ack === 'function') ack({ ok: true });
     });
   });
 

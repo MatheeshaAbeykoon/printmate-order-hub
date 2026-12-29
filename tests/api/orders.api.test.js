@@ -21,16 +21,19 @@ describe('PrintMate REST API & Real-Time Socket.io — Integration Tests', () =>
     });
 
     await new Promise((resolve) => {
-      serverCtx.httpServer.listen(0, () => {
+      serverCtx.httpServer.listen(0, '127.0.0.1', () => {
         const { port } = serverCtx.httpServer.address();
-        baseUrl = `http://localhost:${port}`;
+        baseUrl = `http://127.0.0.1:${port}`;
         resolve();
       });
     });
   });
 
   afterEach(async () => {
-    await new Promise((resolve) => serverCtx.httpServer.close(resolve));
+    await new Promise((resolve) => serverCtx.io.close(resolve));
+    if (serverCtx.httpServer.listening) {
+      await new Promise((resolve) => serverCtx.httpServer.close(resolve));
+    }
     serverCtx.store.close();
     fs.rmSync(tempUploadDir, { recursive: true, force: true });
   });
@@ -174,8 +177,14 @@ describe('PrintMate REST API & Real-Time Socket.io — Integration Tests', () =>
   });
 
   it('TC-API-07: Real-Time WebSocket emits live notification to Shop on new order and to Customer when Ready for Pickup', async () => {
-    const shopSocket = createClientSocket(baseUrl);
-    const customerSocket = createClientSocket(baseUrl);
+    const shopSocket = createClientSocket(baseUrl, {
+      transports: ['websocket'],
+      forceNew: true,
+    });
+    const customerSocket = createClientSocket(baseUrl, {
+      transports: ['websocket'],
+      forceNew: true,
+    });
 
     try {
       await Promise.all([
@@ -183,9 +192,10 @@ describe('PrintMate REST API & Real-Time Socket.io — Integration Tests', () =>
         new Promise((res) => customerSocket.on('connect', res)),
       ]);
 
-      shopSocket.emit('join:shop');
-      customerSocket.emit('join:customer', '0765554444');
-      await new Promise((res) => setTimeout(res, 60));
+      await Promise.all([
+        new Promise((res) => shopSocket.emit('join:shop', res)),
+        new Promise((res) => customerSocket.emit('join:customer', '0765554444', res)),
+      ]);
 
       const shopAlertPromise = new Promise((resolve) => {
         shopSocket.on('notification:new', (payload) => {
