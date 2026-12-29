@@ -147,8 +147,8 @@ export default function CustomerTracker({ activePhone, onPhoneChange, refreshTri
                   </div>
 
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '0.78rem', color: '#64748b' }}>Total Bill</div>
-                    <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#1d4ed8' }}>
+                    <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Total Bill</div>
+                    <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#38bdf8' }}>
                       Rs. {order.totalPrice.toFixed(2)}
                     </div>
                   </div>

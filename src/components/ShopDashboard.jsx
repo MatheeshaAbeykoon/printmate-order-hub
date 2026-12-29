@@ -79,13 +79,13 @@ export default function ShopDashboard({ refreshTrigger }) {
         </div>
         <div className="kpi-card">
           <div className="kpi-label">Ready for Pickup</div>
-          <div className="kpi-value" style={{ color: '#059669' }} data-testid="kpi-ready">
+          <div className="kpi-value" style={{ color: '#34d399' }} data-testid="kpi-ready">
             {readyCount}
           </div>
         </div>
         <div className="kpi-card">
           <div className="kpi-label">Active Queue Value</div>
-          <div className="kpi-value" style={{ color: '#1d4ed8' }} data-testid="kpi-revenue">
+          <div className="kpi-value" style={{ color: '#38bdf8' }} data-testid="kpi-revenue">
             Rs. {totalRevenue.toFixed(0)}
           </div>
         </div>
@@ -137,7 +137,7 @@ export default function ShopDashboard({ refreshTrigger }) {
                       style={{
                         marginLeft: '0.65rem',
                         fontSize: '0.8rem',
-                        color: '#2563eb',
+                        color: '#38bdf8',
                         textDecoration: 'none',
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -163,16 +163,7 @@ export default function ShopDashboard({ refreshTrigger }) {
                   {order.laminatedCover ? ' • Laminated Cover' : ''}
                 </div>
                 {order.notes && (
-                  <div
-                    style={{
-                      marginTop: '0.45rem',
-                      fontSize: '0.83rem',
-                      background: '#f8fafc',
-                      padding: '0.4rem 0.65rem',
-                      borderRadius: '7px',
-                      border: '1px solid #e2e8f0',
-                    }}
-                  >
+                  <div className="order-note-box">
                     Note: {order.notes}
                   </div>
                 )}

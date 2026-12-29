@@ -81,10 +81,10 @@ export default function PriceCatalog() {
 
         <div className="card">
           <div className="card-title">
-            <Sparkles size={18} style={{ color: '#059669' }} />
+            <Sparkles size={18} style={{ color: '#34d399' }} />
             Automatic Bulk Discounts
           </div>
-          <p style={{ fontSize: '0.9rem', color: '#475569', marginBottom: '0.9rem' }}>
+          <p style={{ fontSize: '0.9rem', color: '#cbd5e1', marginBottom: '0.9rem' }}>
             Discounts apply automatically to total printed pages (Pages × Copies):
           </p>
           <div className="receipt-line discount">

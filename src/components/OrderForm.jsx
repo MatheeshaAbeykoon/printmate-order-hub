@@ -192,11 +192,11 @@ export default function OrderForm({ onOrderCreated }) {
           </div>
 
           <div className="upload-box">
-            <Upload size={24} style={{ color: '#2563eb', marginBottom: '0.35rem' }} />
-            <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>
+            <Upload size={24} style={{ color: '#38bdf8', marginBottom: '0.35rem' }} />
+            <div style={{ fontWeight: 600, fontSize: '0.9rem', color: '#f8fafc' }}>
               Upload PDF, Word, or Image File
             </div>
-            <div style={{ fontSize: '0.78rem', color: '#64748b', marginBottom: '0.65rem' }}>
+            <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginBottom: '0.65rem' }}>
               PDF page counts are detected automatically (Max 25 MB)
             </div>
             <input
@@ -353,7 +353,7 @@ export default function OrderForm({ onOrderCreated }) {
                 />
                 Laminated Protective Cover
               </span>
-              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#475569' }}>
+              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#cbd5e1' }}>
                 +Rs. 120 / copy
               </span>
             </label>
@@ -366,10 +366,10 @@ export default function OrderForm({ onOrderCreated }) {
                   checked={urgent}
                   onChange={(e) => setUrgent(e.target.checked)}
                 />
-                <Zap size={16} style={{ color: '#dc2626' }} />
+                <Zap size={16} style={{ color: '#f87171' }} />
                 Urgent Express Queue (Priority Printing)
               </span>
-              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#dc2626' }}>
+              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#f87171' }}>
                 +Rs. 150
               </span>
             </label>
@@ -394,7 +394,7 @@ export default function OrderForm({ onOrderCreated }) {
         {/* Sticky Live Price Summary */}
         <aside className="card receipt-card" data-testid="price-summary-card">
           <div className="card-title">
-            <Calculator size={19} style={{ color: '#2563eb' }} />
+            <Calculator size={19} style={{ color: '#38bdf8' }} />
             Live Price Breakdown
           </div>
 
@@ -447,7 +447,7 @@ export default function OrderForm({ onOrderCreated }) {
                 </span>
               </div>
 
-              <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '0.75rem 0 1.1rem' }}>
+              <p style={{ fontSize: '0.78rem', color: '#94a3b8', margin: '0.75rem 0 1.1rem' }}>
                 Bulk discount automatically unlocks at <strong>50+ pages (10% off)</strong> and{' '}
                 <strong>200+ pages (15% off)</strong>!
               </p>
